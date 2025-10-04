@@ -1,0 +1,10 @@
+PyMuPDF==1.26.4
+chromadb
+sentence-transformers
+groq
+langchain
+langchain-community
+langchain-groq
+langchain-google-genai
+flask
+google-generativeai

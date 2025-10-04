@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚀 BioSphere AI - Space Research Intelligence</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0e27;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(88, 166, 255, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(255, 107, 107, 0.15) 0%, transparent 50%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #e0e7ff;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            padding: 30px 20px;
+            margin-bottom: 30px;
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            box-shadow: 0 8px 32px rgba(139, 92, 246, 0.2);
+        }
+
+        .logo {
+            font-size: 4rem;
+            margin-bottom: 10px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 50%, #3b82f6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            color: #94a3b8;
+            margin-bottom: 0;
+        }
+
+        .search-section {
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+
+        .search-container {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 18px 25px;
+            background: rgba(30, 41, 59, 0.8);
+            border: 2px solid rgba(139, 92, 246, 0.3);
+            border-radius: 15px;
+            font-size: 16px;
+            color: #e0e7ff;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #8b5cf6;
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+            background: rgba(30, 41, 59, 0.95);
+        }
+
+        .search-input::placeholder {
+            color: #64748b;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            padding: 12px 25px;
+            background: rgba(30, 41, 59, 0.6);
+            color: #94a3b8;
+            border: 2px solid rgba(139, 92, 246, 0.2);
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-tab:hover {
+            border-color: #8b5cf6;
+            background: rgba(139, 92, 246, 0.2);
+            transform: translateY(-2px);
+            color: #e0e7ff;
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            color: white;
+            border-color: #8b5cf6;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+        }
+
+        .content-area {
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            min-height: 400px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 60px;
+        }
+
+        .spinner {
+            border: 4px solid rgba(139, 92, 246, 0.2);
+            border-top: 4px solid #8b5cf6;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+
+        .loading-text {
+            color: #8b5cf6;
+            font-size: 18px;
+        }
+
+        .view-content {
+            display: none;
+        }
+
+        .view-content.active {
+            display: block;
+        }
+
+        .answer-section {
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-left: 4px solid #8b5cf6;
+        }
+
+        .answer-section h3 {
+            color: #e0e7ff;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+        }
+
+        .answer-text {
+            line-height: 1.8;
+            color: #cbd5e1;
+            font-size: 16px;
+        }
+
+        .files-section {
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .files-section h3 {
+            color: #e0e7ff;
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+        }
+
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            background: rgba(15, 23, 42, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .file-item:hover {
+            background: rgba(139, 92, 246, 0.2);
+            border-color: #8b5cf6;
+            transform: translateX(5px);
+        }
+
+        .file-name {
+            font-weight: 500;
+            color: #e0e7ff;
+        }
+
+        .relevance-badge {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* Knowledge Graph Styles */
+        #knowledge-graph-container {
+            width: 100%;
+            height: 600px;
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 15px;
+            border: 2px solid rgba(139, 92, 246, 0.3);
+        }
+
+        /* Timeline Styles */
+        .timeline-container {
+            position: relative;
+            padding: 20px 0;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding: 20px;
+            margin-bottom: 30px;
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 15px;
+            border-left: 4px solid #8b5cf6;
+            margin-left: 30px;
+        }
+
+        .timeline-item:before {
+            content: '📄';
+            position: absolute;
+            left: -45px;
+            top: 20px;
+            font-size: 24px;
+        }
+
+        .timeline-year {
+            color: #8b5cf6;
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .timeline-title {
+            color: #e0e7ff;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .timeline-relevance {
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        /* Insights Styles */
+        .insight-card {
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 2px solid rgba(139, 92, 246, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .insight-card:hover {
+            border-color: #8b5cf6;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.3);
+        }
+
+        .insight-card h4 {
+            color: #8b5cf6;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .insight-card p {
+            color: #cbd5e1;
+            line-height: 1.7;
+        }
+
+        .insights-section {
+            margin-top: 40px;
+            padding-top: 40px;
+            border-top: 2px solid rgba(139, 92, 246, 0.3);
+        }
+
+        .insights-section h3 {
+            color: #e0e7ff;
+            margin-bottom: 25px;
+            font-size: 1.6rem;
+            text-align: center;
+        }
+
+        .error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .search-container {
+                flex-direction: column;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .logo {
+                font-size: 3rem;
+            }
+
+            .nav-tabs {
+                flex-direction: column;
+            }
+
+            .content-area {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🚀</div>
+            <h1>BioSphere AI</h1>
+            <p>Space Research Intelligence Platform</p>
+        </div>
+
+        <div class="search-section">
+            <div class="search-container">
+                <input type="text" id="searchInput" class="search-input" 
+                       placeholder="Ask me anything about space biology research... (e.g., 'effects of space on bones')" 
+                       onkeypress="handleKeyPress(event)">
+            </div>
+
+            <div class="nav-tabs">
+                <button class="nav-tab active" onclick="switchView('summary')" data-view="summary">
+                    📊 AI Summary
+                </button>
+                <button class="nav-tab" onclick="switchView('graph')" data-view="graph">
+                    🕸️ Knowledge Graph
+                </button>
+                <button class="nav-tab" onclick="switchView('timeline')" data-view="timeline">
+                    📅 Timeline
+                </button>
+            </div>
+
+            <div id="error" class="error"></div>
+        </div>
+
+        <div class="content-area">
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <div class="loading-text">Processing your query...</div>
+            </div>
+
+            <!-- AI Summary View -->
+            <div id="summary-view" class="view-content active">
+                <div id="summary-content"></div>
+            </div>
+
+            <!-- Knowledge Graph View -->
+            <div id="graph-view" class="view-content">
+                <div id="knowledge-graph-container"></div>
+            </div>
+
+            <!-- Timeline View -->
+            <div id="timeline-view" class="view-content">
+                <div id="timeline-content"></div>
+            </div>
+        </div>
+
+        <!-- Insights Section (always at bottom) -->
+        <div id="insights-container" class="insights-section" style="display:none;">
+            <h3>💡 Random Research Insights</h3>
+            <div id="insights-content"></div>
+        </div>
+    </div>
+
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script>
+        let currentView = 'summary';
+        let lastQuery = '';
+
+        function switchView(view) {
+            currentView = view;
+            
+            // Update tab styles
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Update view visibility
+            document.querySelectorAll('.view-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(view + '-view').classList.add('active');
+            
+            // If we have a query, execute it for the new view
+            if (lastQuery) {
+                executeQuery();
+            }
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                executeQuery();
+            }
+        }
+
+        async function executeQuery() {
+            const query = document.getElementById('searchInput').value.trim();
+            
+            if (!query) {
+                showError('Please enter a search query.');
+                return;
+            }
+
+            lastQuery = query;
+            hideError();
+            showLoading();
+
+            try {
+                if (currentView === 'summary') {
+                    await performSearch(query);
+                } else if (currentView === 'graph') {
+                    await buildKnowledgeGraph(query);
+                } else if (currentView === 'timeline') {
+                    await buildTimeline(query);
+                }
+
+                // Always load insights at the end
+                await loadInsights();
+            } catch (error) {
+                showError(error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function performSearch(query) {
+            const response = await fetch('/search', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ query: query })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || 'Search failed');
+            }
+
+            displaySearchResults(data);
+        }
+
+        function displaySearchResults(data) {
+            const summaryContent = document.getElementById('summary-content');
+            
+            let html = `
+                <div class="answer-section">
+                    <h3>📝 AI Summary</h3>
+                    <div class="answer-text">${data.answer}</div>
+                </div>
+                
+                <div class="files-section">
+                    <h3>📚 Relevant Documents (${data.total_files})</h3>
+                    <div>
+            `;
+
+            if (data.ranked_files && data.ranked_files.length > 0) {
+                data.ranked_files.forEach(file => {
+                    html += `
+                        <div class="file-item">
+                            <span class="file-name">${file.filename}</span>
+                            <span class="relevance-badge">${(file.score * 100).toFixed(1)}% Relevant</span>
+                        </div>
+                    `;
+                });
+            } else {
+                html += '<p style="text-align:center; color:#94a3b8;">No relevant documents found.</p>';
+            }
+
+            html += `
+                    </div>
+                </div>
+            `;
+
+            summaryContent.innerHTML = html;
+        }
+
+        async function buildKnowledgeGraph(query) {
+            const response = await fetch('/api/knowledge-graph', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ query: query })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.error || 'Failed to build knowledge graph');
+            }
+
+            displayKnowledgeGraph(data);
+        }
+
+        function displayKnowledgeGraph(data) {
+            const container = document.getElementById('knowledge-graph-container');
+            container.innerHTML = '';
+
+            if (!data.nodes || data.nodes.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#94a3b8; padding:50px;">No entities found for this query.</p>';
+                return;
+            }
+
+            const width = container.offsetWidth;
+            const height = 600;
+
+            const svg = d3.select('#knowledge-graph-container')
+                .append('svg')
+                .attr('width', width)
+                .attr('height', height);
+
+            const simulation = d3.forceSimulation(data.nodes)
+                .force('link', d3.forceLink(data.links || []).id(d => d.id).distance(150))
+                .force('charge', d3.forceManyBody().strength(-400))
+                .force('center', d3.forceCenter(width / 2, height / 2));
+
+            const link = svg.append('g')
+                .selectAll('line')
+                .data(data.links || [])
+                .enter().append('line')
+                .attr('stroke', '#8b5cf6')
+                .attr('stroke-opacity', 0.6)
+                .attr('stroke-width', 2);
+
+            const node = svg.append('g')
+                .selectAll('circle')
+                .data(data.nodes)
+                .enter().append('circle')
+                .attr('r', 12)
+                .attr('fill', d => {
+                    const colors = {
+                        'BIOLOGICAL_ENTITY': '#10b981',
+                        'PROCESS': '#3b82f6',
+                        'CONDITION': '#f59e0b',
+                        'MEASUREMENT': '#ec4899'
+                    };
+                    return colors[d.type] || '#8b5cf6';
+                })
+                .call(d3.drag()
+                    .on('start', dragstarted)
+                    .on('drag', dragged)
+                    .on('end', dragended));
+
+            const labels = svg.append('g')
+                .selectAll('text')
+                .data(data.nodes)
+                .enter().append('text')
+                .text(d => d.label)
+                .attr('font-size', 12)
+                .attr('fill', '#e0e7ff')
+                .attr('dx', 15)
+                .attr('dy', 4);
+
+            simulation.on('tick', () => {
+                link
+                    .attr('x1', d => d.source.x)
+                    .attr('y1', d => d.source.y)
+                    .attr('x2', d => d.target.x)
+                    .attr('y2', d => d.target.y);
+
+                node
+                    .attr('cx', d => d.x)
+                    .attr('cy', d => d.y);
+
+                labels
+                    .attr('x', d => d.x)
+                    .attr('y', d => d.y);
+            });
+
+            function dragstarted(event) {
+                if (!event.active) simulation.alphaTarget(0.3).restart();
+                event.subject.fx = event.subject.x;
+                event.subject.fy = event.subject.y;
+            }
+
+            function dragged(event) {
+                event.subject.fx = event.x;
+                event.subject.fy = event.y;
+            }
+
+            function dragended(event) {
+                if (!event.active) simulation.alphaTarget(0);
+                event.subject.fx = null;
+                event.subject.fy = null;
+            }
+        }
+
+        async function buildTimeline(query) {
+            const response = await fetch('/api/timeline', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ query: query })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.error || 'Failed to build timeline');
+            }
+
+            displayTimeline(data);
+        }
+
+        function displayTimeline(data) {
+            const timelineContent = document.getElementById('timeline-content');
+            
+            if (!data.timeline || data.timeline.length === 0) {
+                timelineContent.innerHTML = '<p style="text-align:center; color:#94a3b8; padding:50px;">No papers found for this query.</p>';
+                return;
+            }
+
+            let html = '<div class="timeline-container">';
+            
+            data.timeline.forEach(item => {
+                html += `
+                    <div class="timeline-item">
+                        <div class="timeline-year">${item.year || 'Unknown Year'}</div>
+                        <div class="timeline-title">${item.title}</div>
+                        <div class="timeline-relevance">Relevance: ${(item.relevance_score * 100).toFixed(1)}%</div>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            timelineContent.innerHTML = html;
+        }
+
+        async function loadInsights() {
+            try {
+                const response = await fetch('/api/insights', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success && data.insights) {
+                    displayInsights(data.insights);
+                } else {
+                    console.error('Failed to load insights:', data.error);
+                    // Don't show error to user, just log it
+                }
+            } catch (error) {
+                console.error('Error loading insights:', error);
+                // Don't show error to user, insights are optional
+            }
+        }
+
+        function displayInsights(insights) {
+            const insightsContainer = document.getElementById('insights-container');
+            const insightsContent = document.getElementById('insights-content');
+            
+            let html = '';
+            insights.forEach((item, index) => {
+                // Handle both formats: string or object
+                const insightText = typeof item === 'string' ? item : item.insight;
+                const source = item.source_document ? `<small style="color:#94a3b8; display:block; margin-top:10px;">📄 ${item.source_document}</small>` : '';
+                
+                html += `
+                    <div class="insight-card">
+                        <h4>💡 Random Insight ${index + 1}</h4>
+                        <p>${insightText}</p>
+                        ${source}
+                    </div>
+                `;
+            });
+            
+            insightsContent.innerHTML = html;
+            insightsContainer.style.display = 'block';
+        }
+
+        function showLoading() {
+            document.getElementById('loading').style.display = 'block';
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        function hideError() {
+            document.getElementById('error').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

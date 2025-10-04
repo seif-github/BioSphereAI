@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Knowledge Graph - NASA Research Papers</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .nav-links {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin: 0 15px;
+            padding: 10px 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .nav-links a:hover {
+            background-color: rgba(255,255,255,0.2);
+            border-color: white;
+        }
+
+        .nav-links a.active {
+            background-color: rgba(255,255,255,0.2);
+            border-color: white;
+        }
+
+        .search-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .search-form {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        #queryInput {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 10px;
+            font-size: 16px;
+            background: rgba(255,255,255,0.9);
+            transition: border-color 0.3s ease;
+        }
+
+        #queryInput:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+        }
+
+        #buildGraphBtn {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        #buildGraphBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        #buildGraphBtn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .graph-container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            min-height: 600px;
+            position: relative;
+        }
+
+        #graph {
+            width: 100%;
+            height: 600px;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            background: #fafafa;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 50px;
+            color: #666;
+        }
+
+        .loading .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #e0e0e0;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            display: none;
+            background: #fee;
+            color: #c33;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #fcc;
+            margin-bottom: 20px;
+        }
+
+        .success {
+            display: none;
+            background: #efe;
+            color: #363;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #cfc;
+            margin-bottom: 20px;
+        }
+
+        .node {
+            cursor: pointer;
+            stroke: #fff;
+            stroke-width: 2px;
+        }
+
+        .node:hover {
+            stroke: #333;
+            stroke-width: 3px;
+        }
+
+        .link {
+            stroke: #999;
+            stroke-opacity: 0.6;
+            stroke-width: 2px;
+        }
+
+        .node-label {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            fill: #333;
+            text-anchor: middle;
+            pointer-events: none;
+        }
+
+        .tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            pointer-events: none;
+            z-index: 1000;
+            max-width: 300px;
+            word-wrap: break-word;
+        }
+
+        .legend {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            font-size: 12px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .info-panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .info-panel h3 {
+            margin-bottom: 15px;
+            color: #fff;
+        }
+
+        .info-panel ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .info-panel li {
+            margin-bottom: 8px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .info-panel li:before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Knowledge Graph</h1>
+            <p>Explore connections between NASA research papers</p>
+        </div>
+
+        <div class="nav-links">
+            <a href="/">Document Search</a>
+            <a href="/knowledge-graph" class="active">Knowledge Graph</a>
+            <a href="/insights">Research Insights</a>
+            <a href="/timeline">Research Timeline</a>
+        </div>
+
+        <div class="info-panel">
+            <h3>How to use the Knowledge Graph:</h3>
+            <ul>
+                <li>Enter keywords related to your research interest (e.g., "space radiation", "bone density", "plant growth")</li>
+                <li>The system will analyze research papers and create a visual network of related concepts</li>
+                <li>Nodes represent research papers or key concepts</li>
+                <li>Lines show relationships and connections between different research areas</li>
+                <li>Hover over nodes to see detailed information</li>
+                <li>Drag nodes to reorganize the visualization</li>
+            </ul>
+        </div>
+
+        <div class="search-section">
+            <div class="search-form">
+                <input type="text" id="queryInput" placeholder="Enter your research query (e.g., 'space radiation effects on bone density')..." />
+                <button id="buildGraphBtn">Build Knowledge Graph</button>
+            </div>
+            
+            <div id="errorMessage" class="error"></div>
+            <div id="successMessage" class="success"></div>
+        </div>
+
+        <div class="graph-container">
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <p>Building knowledge graph... This may take a moment.</p>
+            </div>
+            
+            <div id="graph"></div>
+            
+            <div class="legend" id="legend" style="display: none;">
+                <div class="legend-item">
+                    <div class="legend-color" style="background-color: #4CAF50;"></div>
+                    <span>Research Papers</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background-color: #2196F3;"></div>
+                    <span>Key Concepts</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background-color: #FF9800;"></div>
+                    <span>Research Methods</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background-color: #E91E63;"></div>
+                    <span>Findings</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentGraph = null;
+        let simulation = null;
+
+        // DOM elements
+        const queryInput = document.getElementById('queryInput');
+        const buildGraphBtn = document.getElementById('buildGraphBtn');
+        const loading = document.getElementById('loading');
+        const errorMessage = document.getElementById('errorMessage');
+        const successMessage = document.getElementById('successMessage');
+        const graphContainer = document.getElementById('graph');
+        const legend = document.getElementById('legend');
+
+        // Event listeners
+        buildGraphBtn.addEventListener('click', buildKnowledgeGraph);
+        queryInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                buildKnowledgeGraph();
+            }
+        });
+
+        function showLoading() {
+            loading.style.display = 'block';
+            buildGraphBtn.disabled = true;
+            hideMessages();
+        }
+
+        function hideLoading() {
+            loading.style.display = 'none';
+            buildGraphBtn.disabled = false;
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+            successMessage.style.display = 'none';
+        }
+
+        function showSuccess(message) {
+            successMessage.textContent = message;
+            successMessage.style.display = 'block';
+            errorMessage.style.display = 'none';
+        }
+
+        function hideMessages() {
+            errorMessage.style.display = 'none';
+            successMessage.style.display = 'none';
+        }
+
+        async function buildKnowledgeGraph() {
+            const query = queryInput.value.trim();
+            
+            if (!query) {
+                showError('Please enter a search query to build the knowledge graph.');
+                return;
+            }
+
+            try {
+                showLoading();
+                
+                const response = await fetch('/api/knowledge-graph', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ query: query })
+                });
+
+                const data = await response.json();
+                
+                // Debug logging
+                console.log('Response data:', data);
+                console.log('Nodes:', data.nodes);
+                console.log('Links:', data.links);
+                console.log('Nodes length:', data.nodes?.length);
+                console.log('Links length:', data.links?.length);
+
+                if (data.success) {
+                    showSuccess(`Knowledge graph built successfully! Found ${data.nodes?.length || 0} nodes and ${data.links?.length || 0} connections.`);
+                    renderGraph(data);
+                    legend.style.display = 'block';
+                } else {
+                    showError(data.error || 'Failed to build knowledge graph');
+                }
+            } catch (error) {
+                console.error('Error building knowledge graph:', error);
+                showError('Network error: Failed to connect to the server');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function renderGraph(data) {
+            // Clear existing graph
+            d3.select("#graph").selectAll("*").remove();
+            
+            // Debug logging
+            console.log('renderGraph called with data:', data);
+            console.log('data.nodes exists:', !!data.nodes);
+            console.log('data.nodes length:', data.nodes?.length);
+
+            if (!data.nodes || data.nodes.length === 0) {
+                console.log('No nodes found, showing empty state message');
+                d3.select("#graph")
+                    .append("text")
+                    .attr("x", "50%")
+                    .attr("y", "50%")
+                    .attr("text-anchor", "middle")
+                    .attr("dominant-baseline", "middle")
+                    .style("font-size", "18px")
+                    .style("fill", "#666")
+                    .text("No data found for your query. Try different keywords.");
+                return;
+            }
+
+            const width = graphContainer.clientWidth - 60;
+            const height = 600;
+
+            const svg = d3.select("#graph")
+                .append("svg")
+                .attr("width", width)
+                .attr("height", height);
+
+            // Create tooltip
+            const tooltip = d3.select("body").append("div")
+                .attr("class", "tooltip")
+                .style("opacity", 0);
+
+            // Color scale for different node types
+            const colorScale = d3.scaleOrdinal()
+                .domain(['paper', 'concept', 'method', 'finding'])
+                .range(['#4CAF50', '#2196F3', '#FF9800', '#E91E63']);
+
+            // Create force simulation
+            simulation = d3.forceSimulation(data.nodes)
+                .force("link", d3.forceLink(data.links).id(d => d.id).distance(100))
+                .force("charge", d3.forceManyBody().strength(-300))
+                .force("center", d3.forceCenter(width / 2, height / 2))
+                .force("collision", d3.forceCollide().radius(30));
+
+            // Create links
+            const link = svg.append("g")
+                .attr("class", "links")
+                .selectAll("line")
+                .data(data.links)
+                .enter().append("line")
+                .attr("class", "link")
+                .attr("stroke-width", d => Math.sqrt(d.weight || 1) * 2);
+
+            // Create nodes
+            const node = svg.append("g")
+                .attr("class", "nodes")
+                .selectAll("circle")
+                .data(data.nodes)
+                .enter().append("circle")
+                .attr("class", "node")
+                .attr("r", d => Math.max(8, Math.sqrt(d.importance || 1) * 10))
+                .attr("fill", d => colorScale(d.type || 'concept'))
+                .call(d3.drag()
+                    .on("start", dragstarted)
+                    .on("drag", dragged)
+                    .on("end", dragended));
+
+            // Add labels
+            const labels = svg.append("g")
+                .attr("class", "labels")
+                .selectAll("text")
+                .data(data.nodes)
+                .enter().append("text")
+                .attr("class", "node-label")
+                .text(d => d.label || d.id)
+                .attr("dy", -15);
+
+            // Add hover effects
+            node.on("mouseover", function(event, d) {
+                tooltip.transition()
+                    .duration(200)
+                    .style("opacity", .9);
+                
+                let tooltipContent = `<strong>${d.label || d.id}</strong><br/>`;
+                if (d.type) tooltipContent += `Type: ${d.type}<br/>`;
+                if (d.description) tooltipContent += `${d.description}<br/>`;
+                if (d.importance) tooltipContent += `Importance: ${d.importance.toFixed(2)}`;
+                
+                tooltip.html(tooltipContent)
+                    .style("left", (event.pageX + 10) + "px")
+                    .style("top", (event.pageY - 28) + "px");
+            })
+            .on("mouseout", function(d) {
+                tooltip.transition()
+                    .duration(500)
+                    .style("opacity", 0);
+            });
+
+            // Update positions on tick
+            simulation.on("tick", function() {
+                link
+                    .attr("x1", d => d.source.x)
+                    .attr("y1", d => d.source.y)
+                    .attr("x2", d => d.target.x)
+                    .attr("y2", d => d.target.y);
+
+                node
+                    .attr("cx", d => d.x)
+                    .attr("cy", d => d.y);
+
+                labels
+                    .attr("x", d => d.x)
+                    .attr("y", d => d.y);
+            });
+
+            // Drag functions
+            function dragstarted(event, d) {
+                if (!event.active) simulation.alphaTarget(0.3).restart();
+                d.fx = d.x;
+                d.fy = d.y;
+            }
+
+            function dragged(event, d) {
+                d.fx = event.x;
+                d.fy = event.y;
+            }
+
+            function dragended(event, d) {
+                if (!event.active) simulation.alphaTarget(0);
+                d.fx = null;
+                d.fy = null;
+            }
+
+            currentGraph = { nodes: data.nodes, links: data.links };
+        }
+
+        // Clean up on page unload
+        window.addEventListener('beforeunload', function() {
+            if (simulation) {
+                simulation.stop();
+            }
+            d3.select("body").selectAll(".tooltip").remove();
+        });
+    </script>
+</body>
+</html>

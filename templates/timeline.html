@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research Timeline - NASA Research Papers</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .nav-links {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin: 0 15px;
+            padding: 10px 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background-color: rgba(255,255,255,0.2);
+            border-color: white;
+        }
+
+        .search-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        #queryInput {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        #queryInput:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        #searchBtn {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        #searchBtn:hover {
+            transform: translateY(-2px);
+        }
+
+        #searchBtn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .timeline-container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: none;
+        }
+
+        .timeline-header {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .timeline-header h2 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .timeline-stats {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+        }
+
+        .stat-item {
+            flex: 1;
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, #667eea, #764ba2);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .timeline-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .timeline-item.no-date {
+            border-left-color: #ccc;
+            background: #f5f5f5;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -32px;
+            top: 25px;
+            width: 12px;
+            height: 12px;
+            background: #667eea;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 0 0 3px #667eea;
+        }
+
+        .timeline-item.no-date::before {
+            background: #ccc;
+            box-shadow: 0 0 0 3px #ccc;
+        }
+
+        .timeline-date {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .timeline-date.no-date {
+            color: #999;
+        }
+
+        .timeline-year {
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-right: 15px;
+        }
+
+        .timeline-year.no-date {
+            background: #ccc;
+        }
+
+        .timeline-content h3 {
+            color: #333;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .timeline-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e0e0e0;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .filename {
+            font-family: monospace;
+            background: #e9ecef;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .relevance-score {
+            background: #d4edda;
+            color: #155724;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 20px;
+            border: 1px solid #f5c6cb;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .section-divider {
+            text-align: center;
+            margin: 40px 0 20px 0;
+            position: relative;
+        }
+
+        .section-divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: #e0e0e0;
+        }
+
+        .section-divider span {
+            background: white;
+            padding: 0 20px;
+            color: #999;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .search-form {
+                flex-direction: column;
+            }
+
+            .timeline-stats {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .timeline-meta {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Research Timeline</h1>
+            <p>Discover the chronological evolution of NASA research papers</p>
+        </div>
+
+        <div class="nav-links">
+            <a href="/">RAG Search</a>
+            <a href="/knowledge-graph">Knowledge Graph</a>
+            <a href="/insights">Research Insights</a>
+            <a href="/timeline" class="active">Timeline</a>
+        </div>
+
+        <div class="search-section">
+            <h2>Search Research Timeline</h2>
+            <p>Enter a research topic to see related papers organized chronologically from newest to oldest.</p>
+            
+            <div class="search-form">
+                <input type="text" id="queryInput" placeholder="Enter your research query (e.g., 'bone density in space', 'radiation effects on plants')" />
+                <button id="searchBtn">Create Timeline</button>
+            </div>
+        </div>
+
+        <div id="loading" class="loading" style="display: none;">
+            <div class="loading-spinner"></div>
+            <p>Analyzing research papers and extracting publication dates...</p>
+        </div>
+
+        <div id="timelineContainer" class="timeline-container">
+            <div class="timeline-header">
+                <h2 id="timelineTitle">Research Timeline</h2>
+                <div class="timeline-stats">
+                    <div class="stat-item">
+                        <div class="stat-number" id="totalPapers">0</div>
+                        <div class="stat-label">Total Papers</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="papersWithDates">0</div>
+                        <div class="stat-label">With Dates</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="papersWithoutDates">0</div>
+                        <div class="stat-label">Unknown Dates</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="timelineContent" class="timeline">
+                <!-- Timeline items will be populated here -->
+            </div>
+        </div>
+
+        <div id="error"></div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const queryInput = document.getElementById('queryInput');
+            const searchBtn = document.getElementById('searchBtn');
+            const loading = document.getElementById('loading');
+            const timelineContainer = document.getElementById('timelineContainer');
+            const timelineContent = document.getElementById('timelineContent');
+            const errorDiv = document.getElementById('error');
+
+            searchBtn.addEventListener('click', createTimeline);
+            queryInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    createTimeline();
+                }
+            });
+
+            async function createTimeline() {
+                const query = queryInput.value.trim();
+                
+                if (!query) {
+                    alert('Please enter a research query.');
+                    return;
+                }
+
+                // Show loading state
+                loading.style.display = 'block';
+                timelineContainer.style.display = 'none';
+                errorDiv.innerHTML = '';
+                searchBtn.disabled = true;
+                searchBtn.textContent = 'Creating Timeline...';
+
+                try {
+                    const response = await fetch('/api/timeline', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ query: query })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        displayTimeline(data);
+                    } else {
+                        showError(data.error || 'Failed to create timeline');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    showError('Network error occurred. Please try again.');
+                } finally {
+                    loading.style.display = 'none';
+                    searchBtn.disabled = false;
+                    searchBtn.textContent = 'Create Timeline';
+                }
+            }
+
+            function displayTimeline(data) {
+                // Update header and stats
+                document.getElementById('timelineTitle').textContent = `Timeline for: "${data.query}"`;
+                document.getElementById('totalPapers').textContent = data.total_papers;
+                document.getElementById('papersWithDates').textContent = data.papers_with_dates;
+                document.getElementById('papersWithoutDates').textContent = data.papers_without_dates;
+
+                // Clear previous results
+                timelineContent.innerHTML = '';
+
+                if (data.timeline && data.timeline.length > 0) {
+                    let hasShownDivider = false;
+
+                    data.timeline.forEach((paper, index) => {
+                        // Add section divider before papers without dates
+                        if (!hasShownDivider && !paper.has_date && data.papers_with_dates > 0) {
+                            const divider = document.createElement('div');
+                            divider.className = 'section-divider';
+                            divider.innerHTML = '<span>Papers with Unknown Publication Dates</span>';
+                            timelineContent.appendChild(divider);
+                            hasShownDivider = true;
+                        }
+
+                        const timelineItem = document.createElement('div');
+                        timelineItem.className = `timeline-item ${!paper.has_date ? 'no-date' : ''}`;
+
+                        timelineItem.innerHTML = `
+                            <div class="timeline-date ${!paper.has_date ? 'no-date' : ''}">
+                                <span class="timeline-year ${!paper.has_date ? 'no-date' : ''}">${paper.year}</span>
+                                <span>${paper.formatted_date}</span>
+                            </div>
+                            <div class="timeline-content">
+                                <h3>${paper.title}</h3>
+                                <div class="timeline-meta">
+                                    <span class="filename">${paper.filename}</span>
+                                    <span class="relevance-score">Relevance: ${paper.relevance_score}</span>
+                                </div>
+                            </div>
+                        `;
+
+                        timelineContent.appendChild(timelineItem);
+                    });
+
+                    // Show the timeline container
+                    timelineContainer.style.display = 'block';
+                } else {
+                    showError('No papers found for your query. Try different keywords.');
+                }
+            }
+
+            function showError(message) {
+                errorDiv.innerHTML = `<div class="error">Error: ${message}</div>`;
+            }
+        });
+    </script>
+</body>
+</html>
